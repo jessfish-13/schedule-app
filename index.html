@@ -1,0 +1,739 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>little days · planner</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Hubballi&family=Quicksand:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600&family=Cormorant+Garamond:wght@400;500;600&family=DM+Serif+Display&family=Patrick+Hand&family=Nunito:wght@400;500;600;700&family=Kalam:wght@400;700&family=Sacramento&family=Gowun+Batang&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg:#edf0f2;
+  --paper:#faf9f6;
+  --ink:#344453;
+  --muted:#89949b;
+  --accent:#71899d;
+  --soft:#e2e9ed;
+  --line:#e8e7e2;
+  --font:'Hubballi',sans-serif;
+  --radius:16px;
+}
+
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--font);
+  font-size:20px;
+  transition:background .4s,color .4s;
+}
+
+button,input,textarea,select { font:inherit; color:inherit; }
+button { cursor:pointer; }
+
+.page {
+  max-width:1100px;
+  margin:0 auto;
+  padding:55px 55px 80px;
+  position:relative;
+  overflow:hidden;
+}
+
+.topline {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border-bottom:1px solid var(--line);
+  padding-bottom:15px;
+  font-size:17px;
+  letter-spacing:2px;
+  color:var(--muted);
+  text-transform:uppercase;
+}
+
+.hero {
+  position:relative;
+  padding:48px 0 35px;
+}
+
+h1 {
+  font-size:65px;
+  font-weight:400;
+  line-height:.95;
+  margin:0;
+  letter-spacing:-1px;
+}
+
+.subtitle {
+  color:var(--muted);
+  margin-top:15px;
+  font-size:21px;
+}
+
+.date-display {
+  margin-top:22px;
+  font-size:17px;
+  color:var(--muted);
+  letter-spacing:1px;
+}
+
+.decoration {
+  position:absolute;
+  pointer-events:none;
+  color:var(--accent);
+  opacity:.75;
+  z-index:2;
+  user-select:none;
+}
+
+.d1 { top:18px; right:16%; font-size:23px; transform:rotate(12deg); }
+.d2 { top:85px; right:3%; font-size:19px; transform:rotate(-9deg); }
+.d3 { bottom:8px; right:25%; font-size:18px; }
+.d4 { top:22px; left:46%; font-size:14px; }
+
+.theme-picker {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin:5px 0 30px;
+  flex-wrap:wrap;
+}
+
+.theme-picker label {
+  font-size:16px;
+  color:var(--muted);
+  letter-spacing:1px;
+}
+
+select {
+  border:1px solid var(--line);
+  background:var(--paper);
+  padding:9px 14px;
+  border-radius:30px;
+  outline:none;
+  cursor:pointer;
+}
+
+.dashboard {
+  display:grid;
+  grid-template-columns:1.15fr .85fr;
+  gap:20px;
+}
+
+.panel {
+  position:relative;
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:25px;
+  min-width:0;
+  transition:background .4s,border .4s;
+}
+
+.panel h2 {
+  font-size:27px;
+  font-weight:400;
+  margin:0 0 20px;
+}
+
+.panel-note {
+  position:absolute;
+  top:20px;
+  right:23px;
+  font-size:15px;
+  color:var(--accent);
+  opacity:.8;
+}
+
+.schedule-row {
+  display:grid;
+  grid-template-columns:90px 1fr;
+  gap:12px;
+  align-items:center;
+  padding:11px 0;
+  border-bottom:1px solid var(--line);
+}
+
+.schedule-row:last-child { border:0; }
+
+.schedule-row input {
+  width:100%;
+  min-width:0;
+  background:transparent;
+  border:0;
+  outline:0;
+  border-bottom:1px solid transparent;
+  padding:4px;
+}
+
+.schedule-row input:focus { border-bottom-color:var(--accent); }
+
+.time {
+  color:var(--accent);
+  font-size:18px;
+}
+
+.add-btn {
+  margin-top:14px;
+  border:1px dashed var(--accent);
+  background:transparent;
+  color:var(--accent);
+  border-radius:30px;
+  padding:7px 15px;
+  font-size:17px;
+}
+
+.add-btn:hover { background:var(--soft); }
+
+.task-list {
+  display:flex;
+  flex-direction:column;
+  gap:13px;
+}
+
+.task {
+  display:flex;
+  gap:11px;
+  align-items:center;
+  font-size:19px;
+}
+
+.task input[type=checkbox] {
+  appearance:none;
+  width:16px;
+  height:16px;
+  border:1px solid var(--accent);
+  border-radius:4px;
+  flex-shrink:0;
+  cursor:pointer;
+}
+
+.task input:checked {
+  background:var(--accent);
+  box-shadow:inset 0 0 0 3px var(--paper);
+}
+
+.task span { flex:1; }
+
+.task.done span {
+  text-decoration:line-through;
+  opacity:.45;
+}
+
+.task button {
+  border:0;
+  background:transparent;
+  color:var(--muted);
+  font-size:16px;
+}
+
+.task-input {
+  width:100%;
+  border:0;
+  border-bottom:1px solid var(--line);
+  background:transparent;
+  outline:0;
+  padding:10px 3px;
+  margin-top:15px;
+}
+
+.progress {
+  height:4px;
+  background:var(--soft);
+  border-radius:10px;
+  margin-top:20px;
+  overflow:hidden;
+}
+
+.progress-fill {
+  height:100%;
+  width:0%;
+  background:var(--accent);
+  transition:width .3s;
+}
+
+.progress-label {
+  color:var(--muted);
+  font-size:15px;
+  text-align:right;
+  margin-top:7px;
+}
+
+.notes {
+  margin-top:20px;
+}
+
+.notes textarea {
+  width:100%;
+  min-height:150px;
+  resize:vertical;
+  background:transparent;
+  border:0;
+  outline:0;
+  line-height:1.7;
+  font-size:19px;
+}
+
+.priority-list {
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+
+.priority-item {
+  display:flex;
+  gap:12px;
+  align-items:center;
+}
+
+.priority-number {
+  color:var(--accent);
+  font-size:17px;
+}
+
+.priority-item input {
+  flex:1;
+  min-width:0;
+  border:0;
+  border-bottom:1px solid var(--line);
+  background:transparent;
+  outline:0;
+  padding:5px;
+}
+
+.bottom {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-top:28px;
+  padding-top:18px;
+  border-top:1px solid var(--line);
+  color:var(--muted);
+  font-size:16px;
+}
+
+.bottom button {
+  background:transparent;
+  border:1px solid var(--line);
+  border-radius:30px;
+  padding:8px 15px;
+}
+
+.bottom button:hover { background:var(--soft); }
+
+/* THEMES */
+
+body.minimal {
+  --bg:#f2f2ef; --paper:#fbfbf8; --ink:#454545;
+  --accent:#92958e; --soft:#e9e9e4; --font:'Quicksand',sans-serif;
+  --radius:5px;
+}
+body.cottage {
+  --bg:#edf0e7; --paper:#faf9f0; --ink:#59624c;
+  --accent:#8c9b78; --soft:#e5e9dc; --font:'Gowun Batang',serif;
+  --radius:22px;
+}
+body.coquette {
+  --bg:#f8eaf0; --paper:#fff9fb; --ink:#805b6c;
+  --accent:#c58da5; --soft:#f4dce7; --font:'Sacramento',cursive;
+  --radius:24px;
+}
+body.coquette h1 { font-size:78px; }
+body.dark-academia {
+  --bg:#292720; --paper:#353128; --ink:#e7dcc6;
+  --accent:#b89a6c; --soft:#4a4437; --line:#514a3c;
+  --font:'Cormorant Garamond',serif; --radius:3px;
+}
+body.blue-beige {
+  --bg:#e9edf0; --paper:#f8f7f2; --ink:#43576a;
+  --accent:#7891a7; --soft:#dfe7ec; --font:'Hubballi',sans-serif;
+  --radius:14px;
+}
+body.pochacco {
+  --bg:#edf2f8; --paper:#fcfdff; --ink:#43566e;
+  --accent:#829bb8; --soft:#e2eaf4; --font:'Nunito',sans-serif;
+  --radius:22px;
+}
+body.ocean {
+  --bg:#e3f0f0; --paper:#f7fbfa; --ink:#426c70;
+  --accent:#72a5a7; --soft:#d9eaea; --font:'Quicksand',sans-serif;
+  --radius:24px;
+}
+body.chiikawa {
+  --bg:#f7eee8; --paper:#fffaf5; --ink:#816b60;
+  --accent:#d4a68d; --soft:#f4e2d6; --font:'Nunito',sans-serif;
+  --radius:24px;
+}
+body.sanrio {
+  --bg:#f4eaf3; --paper:#fffaff; --ink:#745d79;
+  --accent:#b48db7; --soft:#eddfef; --font:'Nunito',sans-serif;
+  --radius:23px;
+}
+body.celestial {
+  --bg:#e9e7f1; --paper:#f8f7fc; --ink:#5c5878;
+  --accent:#9991bd; --soft:#e5e1f1; --font:'Playfair Display',serif;
+  --radius:16px;
+}
+body.matcha {
+  --bg:#e9eee2; --paper:#fafbf5; --ink:#53644b;
+  --accent:#92a77d; --soft:#e1e9d7; --font:'Quicksand',sans-serif;
+  --radius:18px;
+}
+body.vintage {
+  --bg:#eee8df; --paper:#faf6ee; --ink:#66584b;
+  --accent:#a58b72; --soft:#e9dfd2; --font:'Playfair Display',serif;
+  --radius:4px;
+}
+body.strawberry {
+  --bg:#f8e9e9; --paper:#fff8f6; --ink:#986b70;
+  --accent:#d68e9b; --soft:#f4dfe0; --font:'Nunito',sans-serif;
+  --radius:22px;
+}
+body.lavender {
+  --bg:#efebf7; --paper:#fcfaff; --ink:#72658d;
+  --accent:#a99bc9; --soft:#e9e2f4; --font:'Quicksand',sans-serif;
+  --radius:20px;
+}
+body.library {
+  --bg:#eae8df; --paper:#f8f5eb; --ink:#565447;
+  --accent:#8a856e; --soft:#e6e2d5; --font:'Cormorant Garamond',serif;
+  --radius:3px;
+}
+body.retro {
+  --bg:#f3e8d8; --paper:#fff8e9; --ink:#705a43;
+  --accent:#c08b60; --soft:#f1dfc9; --font:'Patrick Hand',cursive;
+  --radius:7px;
+}
+
+/* Decorations change by theme */
+
+.theme-art {
+  position:absolute;
+  pointer-events:none;
+  font-size:18px;
+  color:var(--accent);
+  opacity:.8;
+}
+
+body.coquette .theme-art::after { content:"୨୧"; }
+body.cottage .theme-art::after { content:"❀"; }
+body.dark-academia .theme-art::after { content:"✧"; }
+body.blue-beige .theme-art::after { content:"⌁"; }
+body.pochacco .theme-art::after { content:"(ᵔᴥᵔ)"; font-size:13px; }
+body.ocean .theme-art::after { content:"〜"; }
+body.chiikawa .theme-art::after { content:"(՞˶ᵔ ᵕ ᵔ˶՞)"; font-size:12px; }
+body.sanrio .theme-art::after { content:"♡"; }
+body.celestial .theme-art::after { content:"☾"; }
+body.matcha .theme-art::after { content:"( ˶ᵔ ᵕ ᵔ˶ )"; font-size:12px; }
+body.vintage .theme-art::after { content:"✳"; }
+body.strawberry .theme-art::after { content:"♡"; }
+body.lavender .theme-art::after { content:"✧"; }
+body.library .theme-art::after { content:"§"; }
+body.retro .theme-art::after { content:"✷"; }
+body.minimal .theme-art::after { content:"·"; }
+
+@media(max-width:720px) {
+  .page { padding:28px 20px 50px; }
+  h1 { font-size:48px; }
+  .dashboard { grid-template-columns:1fr; }
+  .d1 { right:12%; }
+}
+
+@media print {
+  body { background:white; }
+  .page { max-width:100%; padding:20px; }
+  .theme-picker,.add-btn,.bottom button,.task button,.task-input { display:none; }
+  .panel { break-inside:avoid; }
+}
+</style>
+</head>
+
+<body class="blue-beige">
+<div class="page">
+
+  <div class="topline">
+    <span>daily planner</span>
+    <span id="topDate"></span>
+  </div>
+
+  <header class="hero">
+    <span class="decoration d1 theme-art"></span>
+    <span class="decoration d2 theme-art"></span>
+    <span class="decoration d3 theme-art"></span>
+    <span class="decoration d4 theme-art"></span>
+
+    <h1>little days.</h1>
+    <div class="subtitle">a little structure for a lovely day.</div>
+    <div class="date-display" id="fullDate"></div>
+  </header>
+
+  <div class="theme-picker">
+    <label for="theme">YOUR AESTHETIC</label>
+    <select id="theme">
+      <option value="blue-beige">Blue × Beige</option>
+      <option value="minimal">Minimalist</option>
+      <option value="cottage">Cottagecore</option>
+      <option value="coquette">Coquette</option>
+      <option value="dark-academia">Dark Academia</option>
+      <option value="pochacco">Pochacco</option>
+      <option value="ocean">Ocean Life</option>
+      <option value="chiikawa">Chiikawa</option>
+      <option value="sanrio">General Sanrio</option>
+      <option value="celestial">Celestial</option>
+      <option value="matcha">Matcha Café</option>
+      <option value="vintage">Vintage Film</option>
+      <option value="strawberry">Strawberry Milk</option>
+      <option value="lavender">Lavender Dream</option>
+      <option value="library">Library Aesthetic</option>
+      <option value="retro">Retro Pop</option>
+    </select>
+  </div>
+
+  <main class="dashboard">
+
+    <section class="panel">
+      <span class="panel-note">( today )</span>
+      <h2>the schedule</h2>
+      <div id="schedule">
+        <div class="schedule-row">
+          <input class="time" value="8:00 AM" aria-label="Time">
+          <input value="Wake up & get ready" aria-label="Activity">
+        </div>
+        <div class="schedule-row">
+          <input class="time" value="9:00 AM" aria-label="Time">
+          <input value="Study session" aria-label="Activity">
+        </div>
+        <div class="schedule-row">
+          <input class="time" value="11:00 AM" aria-label="Time">
+          <input value="Break" aria-label="Activity">
+        </div>
+        <div class="schedule-row">
+          <input class="time" value="1:00 PM" aria-label="Time">
+          <input value="Lunch" aria-label="Activity">
+        </div>
+        <div class="schedule-row">
+          <input class="time" value="3:00 PM" aria-label="Time">
+          <input value="Free time" aria-label="Activity">
+        </div>
+      </div>
+      <button class="add-btn" onclick="addSchedule()">+ add a time</button>
+    </section>
+
+    <section class="panel">
+      <span class="panel-note">( little by little )</span>
+      <h2>to-do list</h2>
+      <div id="tasks" class="task-list">
+        <div class="task">
+          <input type="checkbox"><span>Finish assignments</span>
+          <button onclick="removeTask(this)">×</button>
+        </div>
+        <div class="task">
+          <input type="checkbox"><span>Read for 30 minutes</span>
+          <button onclick="removeTask(this)">×</button>
+        </div>
+        <div class="task">
+          <input type="checkbox"><span>Organize desk</span>
+          <button onclick="removeTask(this)">×</button>
+        </div>
+      </div>
+      <input class="task-input" id="newTask" placeholder="+ add a task and press enter">
+      <div class="progress"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="progress-label" id="progressLabel">0 / 3 completed</div>
+    </section>
+
+    <section class="panel">
+      <span class="panel-note">( remember )</span>
+      <h2>top priorities</h2>
+      <div class="priority-list">
+        <div class="priority-item">
+          <span class="priority-number">01</span>
+          <input placeholder="First priority...">
+        </div>
+        <div class="priority-item">
+          <span class="priority-number">02</span>
+          <input placeholder="Second priority...">
+        </div>
+        <div class="priority-item">
+          <span class="priority-number">03</span>
+          <input placeholder="Third priority...">
+        </div>
+      </div>
+    </section>
+
+    <section class="panel notes">
+      <span class="panel-note">( thoughts & things )</span>
+      <h2>little notes</h2>
+      <textarea id="notes" placeholder="Anything on your mind today..."></textarea>
+      <span class="theme-art" style="bottom:17px;right:24px;"></span>
+    </section>
+
+  </main>
+
+  <footer class="bottom">
+    <span>make today count, gently.</span>
+    <button onclick="window.print()">print / save PDF</button>
+  </footer>
+</div>
+
+<script>
+const body = document.body;
+const themeSelect = document.getElementById('theme');
+
+themeSelect.addEventListener('change', () => {
+  body.className = themeSelect.value;
+  save();
+});
+
+function updateDate() {
+  const now = new Date();
+  document.getElementById('topDate').textContent =
+    now.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  document.getElementById('fullDate').textContent =
+    now.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+}
+updateDate();
+
+function addSchedule() {
+  const row = document.createElement('div');
+  row.className = 'schedule-row';
+  row.innerHTML = `
+    <input class="time" placeholder="Time" aria-label="Time">
+    <input placeholder="What's happening?" aria-label="Activity">
+  `;
+  document.getElementById('schedule').appendChild(row);
+  row.querySelector('input').focus();
+  save();
+}
+
+function addTask(text) {
+  if (!text.trim()) return;
+  const task = document.createElement('div');
+  task.className = 'task';
+
+  const checkbox = document.createElement('input');
+  checkbox.type = 'checkbox';
+  checkbox.addEventListener('change', updateProgress);
+
+  const label = document.createElement('span');
+  label.textContent = text;
+
+  const remove = document.createElement('button');
+  remove.textContent = '×';
+  remove.onclick = () => {
+    task.remove();
+    updateProgress();
+    save();
+  };
+
+  task.append(checkbox,label,remove);
+  document.getElementById('tasks').appendChild(task);
+  updateProgress();
+  save();
+}
+
+function removeTask(button) {
+  button.parentElement.remove();
+  updateProgress();
+  save();
+}
+
+document.getElementById('newTask').addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    addTask(e.target.value);
+    e.target.value = '';
+  }
+});
+
+function updateProgress() {
+  const tasks = [...document.querySelectorAll('#tasks .task')];
+  const done = tasks.filter(t => t.querySelector('input').checked).length;
+  const percent = tasks.length ? done/tasks.length*100 : 0;
+  document.getElementById('progressFill').style.width = percent + '%';
+  document.getElementById('progressLabel').textContent =
+    `${done} / ${tasks.length} completed`;
+  tasks.forEach(t => t.classList.toggle('done',t.querySelector('input').checked));
+  save();
+}
+
+function save() {
+  const data = {
+    theme:themeSelect.value,
+    schedule:[...document.querySelectorAll('#schedule .schedule-row')].map(row =>
+      [...row.querySelectorAll('input')].map(input => input.value)),
+    tasks:[...document.querySelectorAll('#tasks .task')].map(t => ({
+      text:t.querySelector('span').textContent,
+      checked:t.querySelector('input').checked
+    })),
+    priorities:[...document.querySelectorAll('.priority-item input')].map(i=>i.value),
+    notes:document.getElementById('notes').value
+  };
+  localStorage.setItem('littleDaysPlanner',JSON.stringify(data));
+}
+
+function load() {
+  const raw = localStorage.getItem('littleDaysPlanner');
+  if (!raw) {
+    updateProgress();
+    return;
+  }
+
+  try {
+    const data = JSON.parse(raw);
+    themeSelect.value = data.theme || 'blue-beige';
+    body.className = themeSelect.value;
+
+    if (data.schedule) {
+      document.getElementById('schedule').innerHTML = '';
+      data.schedule.forEach(([time,activity]) => {
+        const row = document.createElement('div');
+        row.className = 'schedule-row';
+        const t = document.createElement('input');
+        t.className = 'time';
+        t.value = time || '';
+        t.setAttribute('aria-label','Time');
+        const a = document.createElement('input');
+        a.value = activity || '';
+        a.setAttribute('aria-label','Activity');
+        row.append(t,a);
+        document.getElementById('schedule').appendChild(row);
+      });
+    }
+
+    if (data.tasks) {
+      document.getElementById('tasks').innerHTML = '';
+      data.tasks.forEach(item => {
+        addTask(item.text);
+        const last = document.querySelector('#tasks .task:last-child input');
+        last.checked = item.checked;
+      });
+    }
+
+    if (data.priorities) {
+      document.querySelectorAll('.priority-item input').forEach((input,i) => {
+        input.value = data.priorities[i] || '';
+      });
+    }
+
+    document.getElementById('notes').value = data.notes || '';
+  } catch(e) {
+    console.log('Could not load saved planner data.');
+  }
+
+  updateProgress();
+}
+
+document.addEventListener('input', e => {
+  if (e.target.matches('input,textarea')) save();
+});
+document.addEventListener('change', e => {
+  if (e.target.matches('input,textarea,select')) save();
+});
+
+load();
+</script>
+</body>
+</html>
