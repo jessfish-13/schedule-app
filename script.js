@@ -16,12 +16,21 @@ const $ = (selector, parent = document) =>
 const $$ = (selector, parent = document) =>
   [...parent.querySelectorAll(selector)];
 
-const page = $("#page");
 const stickerLayer = $("#stickerLayer");
 
 let database;
 let highestZ = 10;
 let saveTimeout;
+
+// -------------------------------------
+// THEME HELPER
+// -------------------------------------
+
+function currentTheme() {
+  return THEMES.find(theme =>
+    document.body.classList.contains(theme)
+  ) || "blue-beige";
+}
 
 // -------------------------------------
 // LOCAL STORAGE
@@ -37,7 +46,7 @@ function getPlannerData() {
 
 function savePlanner() {
   const data = {
-    theme: document.body.className,
+    theme: currentTheme(),
     heading: $("#mainHeading").textContent,
     subtitle: $("#subtitle").textContent,
     footer: $("#footerText").textContent,
@@ -65,7 +74,7 @@ function saveSoon() {
 }
 
 // -------------------------------------
-// RESTORE SAVED PLANNER
+// RESTORE PLANNER
 // -------------------------------------
 
 function loadPlanner() {
@@ -76,21 +85,17 @@ function loadPlanner() {
     $("#themeSelect").value = data.theme;
   }
 
-  if (data.heading !== undefined) {
+  if (data.heading !== undefined)
     $("#mainHeading").textContent = data.heading;
-  }
 
-  if (data.subtitle !== undefined) {
+  if (data.subtitle !== undefined)
     $("#subtitle").textContent = data.subtitle;
-  }
 
-  if (data.footer !== undefined) {
+  if (data.footer !== undefined)
     $("#footerText").textContent = data.footer;
-  }
 
-  if (data.notes !== undefined) {
+  if (data.notes !== undefined)
     $("#notes").value = data.notes;
-  }
 
   if (Array.isArray(data.schedule)) {
     $("#scheduleList").innerHTML = "";
@@ -112,9 +117,7 @@ function loadPlanner() {
     const inputs = $$(".priority-item input");
 
     data.priorities.forEach((value, index) => {
-      if (inputs[index]) {
-        inputs[index].value = value;
-      }
+      if (inputs[index]) inputs[index].value = value;
     });
   }
 
@@ -122,16 +125,18 @@ function loadPlanner() {
 }
 
 // -------------------------------------
-// THEMES
+// THEME SWITCHING
 // -------------------------------------
 
-$("#themeSelect").addEventListener("change", event => {
+$("#themeSelect").addEventListener("change", async event => {
   const theme = event.target.value;
 
   if (!THEMES.includes(theme)) return;
 
   document.body.className = theme;
   savePlanner();
+
+  await switchStickerTheme();
 });
 
 // -------------------------------------
@@ -222,20 +227,19 @@ $("#taskList").addEventListener("click", event => {
 function updateProgress() {
   const tasks = $$(".task-checkbox");
   const completed = tasks.filter(task => task.checked).length;
-  const total = tasks.length;
-
-  const percentage = total
-    ? (completed / total) * 100
-    : 0;
 
   $("#progressText").textContent =
-    `${completed} / ${total} completed`;
+    `${completed} / ${tasks.length} completed`;
+
+  const percentage = tasks.length
+    ? completed / tasks.length * 100
+    : 0;
 
   $("#progressFill").style.width = `${percentage}%`;
 }
 
 // -------------------------------------
-// AUTO-SAVE TEXT AND INPUTS
+// AUTO-SAVE
 // -------------------------------------
 
 document.addEventListener("input", event => {
@@ -348,9 +352,13 @@ $("#imageUpload").addEventListener("change", async event => {
     const sticker = {
       id: crypto.randomUUID(),
       blob: file,
-      x: 30 + Math.random() * 100,
-      y: 100 + Math.random() * 100,
-      width: 150,
+      theme: currentTheme(),
+
+      // Positions and sizes are percentages
+      x: 5 + Math.random() * 10,
+      y: 10 + Math.random() * 10,
+      width: 15,
+
       z: ++highestZ
     };
 
@@ -362,7 +370,7 @@ $("#imageUpload").addEventListener("change", async event => {
 });
 
 // -------------------------------------
-// RENDER IMAGE STICKERS
+// RENDER STICKERS
 // -------------------------------------
 
 function renderSticker(data) {
@@ -370,9 +378,25 @@ function renderSticker(data) {
   wrapper.className = "user-sticker";
   wrapper.dataset.id = data.id;
 
-  wrapper.style.left = `${data.x}px`;
-  wrapper.style.top = `${data.y}px`;
-  wrapper.style.width = `${data.width}px`;
+  // Convert older pixel-based positions to percentages
+  const layerWidth = stickerLayer.clientWidth || 1;
+  const layerHeight = stickerLayer.clientHeight || 1;
+
+  let x = data.x;
+  let y = data.y;
+  let width = data.width;
+
+  if (x > 100) x = x / layerWidth * 100;
+  if (y > 100) y = y / layerHeight * 100;
+  if (width > 60) width = width / layerWidth * 100;
+
+  x = Math.max(0, Math.min(100, x));
+  y = Math.max(0, Math.min(100, y));
+  width = Math.max(5, Math.min(60, width));
+
+  wrapper.style.left = `${x}%`;
+  wrapper.style.top = `${y}%`;
+  wrapper.style.width = `${width}%`;
   wrapper.style.zIndex = data.z || ++highestZ;
 
   highestZ = Math.max(highestZ, data.z || 0);
@@ -397,7 +421,7 @@ function renderSticker(data) {
   wrapper.append(image, remove, resize);
   stickerLayer.appendChild(wrapper);
 
-  // Remove image
+  // Remove sticker
   remove.addEventListener("click", async event => {
     event.stopPropagation();
 
@@ -408,16 +432,23 @@ function renderSticker(data) {
 
   // Drag and resize
   let action = null;
+
   let startX = 0;
   let startY = 0;
+
   let originalX = 0;
   let originalY = 0;
   let originalWidth = 0;
+
+  let startLayerWidth = 0;
+  let startLayerHeight = 0;
 
   wrapper.addEventListener("pointerdown", event => {
     if (event.target === remove) return;
 
     action = event.target === resize ? "resize" : "drag";
+
+    const layerRect = stickerLayer.getBoundingClientRect();
 
     startX = event.clientX;
     startY = event.clientY;
@@ -425,6 +456,9 @@ function renderSticker(data) {
     originalX = parseFloat(wrapper.style.left) || 0;
     originalY = parseFloat(wrapper.style.top) || 0;
     originalWidth = wrapper.offsetWidth;
+
+    startLayerWidth = layerRect.width;
+    startLayerHeight = layerRect.height;
 
     wrapper.style.zIndex = ++highestZ;
 
@@ -439,30 +473,39 @@ function renderSticker(data) {
     const dy = event.clientY - startY;
 
     if (action === "drag") {
+      const newX =
+        originalX + dx / startLayerWidth * 100;
+
+      const newY =
+        originalY + dy / startLayerHeight * 100;
+
       const maxX = Math.max(
         0,
-        stickerLayer.clientWidth - wrapper.offsetWidth
+        100 - wrapper.offsetWidth / startLayerWidth * 100
       );
 
       const maxY = Math.max(
         0,
-        stickerLayer.clientHeight - wrapper.offsetHeight
+        100 - wrapper.offsetHeight / startLayerHeight * 100
       );
 
       wrapper.style.left =
-        `${Math.max(0, Math.min(maxX, originalX + dx))}px`;
+        `${Math.max(0, Math.min(maxX, newX))}%`;
 
       wrapper.style.top =
-        `${Math.max(0, Math.min(maxY, originalY + dy))}px`;
+        `${Math.max(0, Math.min(maxY, newY))}%`;
     }
 
     if (action === "resize") {
       const newWidth = Math.max(
-        55,
-        Math.min(450, originalWidth + dx)
+        5,
+        Math.min(
+          60,
+          (originalWidth + dx) / startLayerWidth * 100
+        )
       );
 
-      wrapper.style.width = `${newWidth}px`;
+      wrapper.style.width = `${newWidth}%`;
     }
   });
 
@@ -475,7 +518,7 @@ function renderSticker(data) {
       ...data,
       x: parseFloat(wrapper.style.left) || 0,
       y: parseFloat(wrapper.style.top) || 0,
-      width: wrapper.offsetWidth,
+      width: parseFloat(wrapper.style.width) || 15,
       z: Number(wrapper.style.zIndex)
     };
 
@@ -487,13 +530,46 @@ function renderSticker(data) {
 }
 
 // -------------------------------------
-// RESTORE UPLOADED IMAGES
+// LOAD STICKERS
 // -------------------------------------
 
 async function loadStickers() {
   const stickers = await getAllStickers();
 
-  stickers.forEach(renderSticker);
+  // Older stickers without a theme are assigned
+  // to the currently selected theme.
+  for (const sticker of stickers) {
+    if (!sticker.theme) {
+      sticker.theme = currentTheme();
+      await saveSticker(sticker);
+    }
+  }
+
+  stickers
+    .filter(sticker => sticker.theme === currentTheme())
+    .forEach(renderSticker);
+}
+
+// -------------------------------------
+// SWITCH STICKER THEMES
+// -------------------------------------
+
+async function switchStickerTheme() {
+  $$(".user-sticker").forEach(sticker => {
+    const image = $("img", sticker);
+
+    if (image?.src.startsWith("blob:")) {
+      URL.revokeObjectURL(image.src);
+    }
+
+    sticker.remove();
+  });
+
+  const stickers = await getAllStickers();
+
+  stickers
+    .filter(sticker => sticker.theme === currentTheme())
+    .forEach(renderSticker);
 }
 
 // -------------------------------------
