@@ -1,591 +1,1338 @@
 
-const STORAGE_KEY = "littleDaysPlanner";
-const DB_NAME = "LittleDaysStickerDB";
-const STORE_NAME = "stickers";
+/* ==========================================
+   LITTLE DAYS PLANNER
+   style.css
+   ========================================== */
 
-const THEMES = [
-  "minimal", "cottage", "coquette", "dark-academia",
-  "blue-beige", "pochacco", "ocean", "chiikawa",
-  "sanrio", "celestial", "matcha", "vintage",
-  "strawberry", "lavender", "library", "retro"
-];
 
-const $ = (selector, parent = document) =>
-  parent.querySelector(selector);
+/* ---------- 01. GLOBAL VARIABLES ---------- */
 
-const $$ = (selector, parent = document) =>
-  [...parent.querySelectorAll(selector)];
+:root {
+  --bg: #e9edf2;
+  --paper: #f8f7f2;
+  --panel: #fffefa;
 
-const stickerLayer = $("#stickerLayer");
+  --text: #46566a;
+  --muted: #91a0b1;
 
-let database;
-let highestZ = 10;
-let saveTimeout;
+  --accent: #8298b5;
+  --accent-light: #e4eaf0;
 
-// -------------------------------------
-// THEME HELPER
-// -------------------------------------
+  --border: #dfe4e9;
 
-function currentTheme() {
-  return THEMES.find(theme =>
-    document.body.classList.contains(theme)
-  ) || "blue-beige";
+  --shadow: 0 12px 35px rgba(50, 60, 75, .06);
+
+  --font: 'Hubballi', cursive;
+
+  --radius: 13px;
 }
 
-// -------------------------------------
-// LOCAL STORAGE
-// -------------------------------------
 
-function getPlannerData() {
-  try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
-  } catch {
-    return {};
+/* ---------- 02. RESET ---------- */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-height: 100%;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  padding: 35px 18px 65px;
+
+  background: var(--bg);
+  color: var(--text);
+
+  font-family: var(--font);
+  font-size: 19px;
+
+  transition:
+    background .35s ease,
+    color .35s ease;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+input,
+textarea {
+  outline: none;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+
+/* ---------- 03. MAIN PAGE ---------- */
+
+.page {
+  position: relative;
+
+  width: 100%;
+  max-width: 1120px;
+  min-height: 900px;
+
+  margin: 0 auto;
+  padding: 38px;
+
+  background: var(--paper);
+
+  border: 1px solid var(--border);
+  border-radius: 16px;
+
+  box-shadow: var(--shadow);
+
+  isolation: isolate;
+
+  transition:
+    background .35s ease,
+    border-color .35s ease;
+}
+
+.content {
+  position: relative;
+  z-index: 2;
+}
+
+
+/* ---------- 04. TOP BAR ---------- */
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  gap: 18px;
+  flex-wrap: wrap;
+
+  margin-bottom: 45px;
+}
+
+.brand {
+  color: var(--muted);
+
+  font-size: 17px;
+  font-weight: 600;
+
+  letter-spacing: 3px;
+}
+
+.brand span {
+  margin: 0 5px;
+  opacity: .55;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.control-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.control-group label {
+  color: var(--muted);
+
+  font-size: 13px;
+  letter-spacing: 1.5px;
+}
+
+select,
+.tool-button,
+.upload-button {
+  padding: 9px 13px;
+
+  background: var(--panel);
+
+  border: 1px solid var(--border);
+  border-radius: 8px;
+
+  font-size: 16px;
+
+  transition:
+    border-color .2s,
+    background .2s,
+    transform .2s;
+}
+
+select:hover,
+.tool-button:hover,
+.upload-button:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+select {
+  cursor: pointer;
+}
+
+.upload-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  cursor: pointer;
+}
+
+.upload-button span {
+  font-size: 20px;
+  color: var(--accent);
+}
+
+.tool-button {
+  cursor: pointer;
+}
+
+
+/* ---------- 05. INTRODUCTION ---------- */
+
+.intro {
+  position: relative;
+  margin-bottom: 34px;
+}
+
+.panel-label {
+  margin-bottom: 8px;
+
+  color: var(--muted);
+
+  font-size: 14px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+}
+
+.heading {
+  margin: 0;
+
+  color: var(--text);
+
+  font-size: clamp(37px, 5vw, 53px);
+  font-weight: 400;
+
+  line-height: 1.2;
+  letter-spacing: .5px;
+}
+
+.subtitle {
+  margin: 9px 0 0;
+
+  color: var(--muted);
+
+  font-size: 19px;
+  line-height: 1.5;
+}
+
+.editable {
+  outline: none;
+  cursor: text;
+}
+
+.editable:focus {
+  text-decoration: underline;
+  text-decoration-color: var(--accent-light);
+  text-underline-offset: 5px;
+}
+
+
+/* ---------- 06. DASHBOARD GRID ---------- */
+
+.dashboard {
+  display: grid;
+
+  grid-template-columns: 1.15fr .85fr;
+
+  gap: 19px;
+  align-items: stretch;
+}
+
+
+/* ---------- 07. PANELS ---------- */
+
+.panel {
+  position: relative;
+
+  min-width: 0;
+  padding: 23px;
+
+  background: var(--panel);
+
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+
+  box-shadow: 0 3px 14px rgba(40, 40, 40, .025);
+
+  transition:
+    background .35s ease,
+    border-color .35s ease,
+    transform .25s ease;
+}
+
+.panel:hover {
+  transform: translateY(-2px);
+}
+
+.panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  margin-bottom: 18px;
+}
+
+.panel h2 {
+  margin: 0;
+
+  font-size: 26px;
+  font-weight: 500;
+  letter-spacing: .4px;
+}
+
+.panel-decoration {
+  color: var(--accent);
+  opacity: .7;
+  font-size: 22px;
+}
+
+
+/* ---------- 08. SCHEDULE ---------- */
+
+.schedule-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.schedule-row {
+  display: grid;
+
+  grid-template-columns: 85px minmax(0, 1fr);
+
+  gap: 12px;
+  align-items: center;
+
+  padding: 4px 0;
+}
+
+.schedule-row input {
+  width: 100%;
+  min-width: 0;
+
+  padding: 8px 5px;
+
+  border: none;
+  border-bottom: 1px solid var(--border);
+
+  background: transparent;
+
+  font-size: 18px;
+
+  transition: border-color .2s;
+}
+
+.schedule-row input:focus {
+  border-bottom-color: var(--accent);
+}
+
+.time-input {
+  color: var(--accent);
+  text-align: center;
+}
+
+.activity-input {
+  color: var(--text);
+}
+
+
+/* ---------- 09. ADD BUTTONS ---------- */
+
+.add-button {
+  margin-top: 15px;
+  padding: 7px 12px;
+
+  background: transparent;
+
+  border: 1px dashed var(--border);
+  border-radius: 7px;
+
+  color: var(--muted);
+
+  font-size: 16px;
+
+  transition:
+    color .2s,
+    border-color .2s,
+    background .2s;
+}
+
+.add-button:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-light);
+}
+
+
+/* ---------- 10. TO-DO LIST ---------- */
+
+.progress-section {
+  margin-bottom: 17px;
+}
+
+#progressText {
+  margin: 0 0 9px;
+
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.task-progress {
+  width: 100%;
+  height: 6px;
+
+  overflow: hidden;
+
+  background: var(--accent-light);
+
+  border-radius: 20px;
+}
+
+#progressFill {
+  width: 0%;
+  height: 100%;
+
+  background: var(--accent);
+
+  border-radius: inherit;
+
+  transition: width .3s ease;
+}
+
+.task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.task-row {
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+
+  min-width: 0;
+}
+
+.task-checkbox {
+  width: 15px;
+  height: 15px;
+
+  flex-shrink: 0;
+
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.task-text {
+  flex: 1;
+  min-width: 0;
+
+  padding: 4px 3px;
+
+  border: none;
+  border-bottom: 1px solid transparent;
+
+  background: transparent;
+
+  font-size: 18px;
+}
+
+.task-text:focus {
+  border-bottom-color: var(--accent);
+}
+
+.task-row.done .task-text {
+  color: var(--muted);
+  text-decoration: line-through;
+  opacity: .7;
+}
+
+.delete-button {
+  flex-shrink: 0;
+
+  padding: 0 4px;
+
+  border: none;
+  background: transparent;
+
+  color: var(--muted);
+
+  font-size: 20px;
+
+  opacity: .4;
+  transition: opacity .2s, color .2s;
+}
+
+.delete-button:hover {
+  opacity: 1;
+  color: var(--accent);
+}
+
+
+/* ---------- 11. PRIORITIES ---------- */
+
+.priority-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.priority-item {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.priority-number {
+  flex-shrink: 0;
+
+  color: var(--accent);
+
+  font-size: 17px;
+  letter-spacing: 1px;
+}
+
+.priority-item input {
+  flex: 1;
+  min-width: 0;
+
+  padding: 7px 4px;
+
+  background: transparent;
+
+  border: none;
+  border-bottom: 1px solid var(--border);
+
+  font-size: 18px;
+}
+
+.priority-item input:focus {
+  border-bottom-color: var(--accent);
+}
+
+
+/* ---------- 12. NOTES ---------- */
+
+.notes-area {
+  width: 100%;
+  min-height: 170px;
+
+  padding: 4px 2px;
+
+  resize: vertical;
+
+  background: transparent;
+
+  border: none;
+
+  color: var(--text);
+
+  font-size: 18px;
+  line-height: 1.75;
+}
+
+.notes-area::placeholder {
+  color: var(--muted);
+  opacity: .7;
+}
+
+
+/* ---------- 13. FOOTER ---------- */
+
+.footer {
+  margin-top: 32px;
+  padding-top: 17px;
+
+  border-top: 1px solid var(--border);
+
+  text-align: center;
+
+  color: var(--muted);
+
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+.footer p {
+  margin: 0;
+  outline: none;
+}
+
+
+/* ==========================================
+   14. UPLOADED IMAGE DECORATIONS
+   ========================================== */
+
+#stickerLayer {
+  position: absolute;
+  inset: 0;
+
+  z-index: 5;
+
+  pointer-events: none;
+  overflow: visible;
+}
+
+.user-sticker {
+  position: absolute;
+
+  width: 120px;
+  min-width: 45px;
+  max-width: 300px;
+
+  cursor: grab;
+
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+}
+
+.user-sticker:active {
+  cursor: grabbing;
+}
+
+.user-sticker img {
+  display: block;
+
+  width: 100%;
+  height: auto;
+
+  pointer-events: none;
+  user-select: none;
+
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, .13));
+}
+
+.sticker-remove,
+.sticker-resize {
+  position: absolute;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 22px;
+  height: 22px;
+
+  border: none;
+  border-radius: 50%;
+
+  background: white;
+  color: #555;
+
+  box-shadow: 0 2px 7px rgba(0, 0, 0, .12);
+
+  font-family: Arial, sans-serif;
+  font-size: 13px;
+
+  opacity: 0;
+  transition: opacity .2s;
+}
+
+.user-sticker:hover .sticker-remove,
+.user-sticker:hover .sticker-resize {
+  opacity: 1;
+}
+
+.sticker-remove {
+  top: -9px;
+  right: -9px;
+}
+
+.sticker-resize {
+  right: -9px;
+  bottom: -9px;
+
+  cursor: nwse-resize;
+}
+
+
+/* ==========================================
+   15. THEME: MINIMALIST
+   ========================================== */
+
+body.minimal {
+  --bg: #f2f1ee;
+  --paper: #fffefa;
+  --panel: #fffefa;
+
+  --text: #414141;
+  --muted: #99958f;
+
+  --accent: #777b78;
+  --accent-light: #e9e9e5;
+
+  --border: #e9e6e0;
+
+  --font: 'Hubballi', cursive;
+}
+
+
+/* ==========================================
+   16. THEME: COTTAGECORE
+   ========================================== */
+
+body.cottage {
+  --bg: #edf0e6;
+  --paper: #faf9f0;
+  --panel: #fffdf5;
+
+  --text: #56634d;
+  --muted: #929c81;
+
+  --accent: #879b70;
+  --accent-light: #e8eddf;
+
+  --border: #e1e5d7;
+
+  --font: 'Cormorant Garamond', serif;
+}
+
+body.cottage .panel {
+  border-radius: 17px;
+}
+
+
+/* ==========================================
+   17. THEME: COQUETTE
+   ========================================== */
+
+body.coquette {
+  --bg: #f7eaf0;
+  --paper: #fff8fb;
+  --panel: #fffafd;
+
+  --text: #805c6d;
+  --muted: #bd91a5;
+
+  --accent: #c88da7;
+  --accent-light: #f5e2eb;
+
+  --border: #f0dce5;
+
+  --font: 'Sacramento', cursive;
+}
+
+body.coquette .heading {
+  font-size: clamp(43px, 6vw, 61px);
+}
+
+body.coquette .panel {
+  border-radius: 20px;
+}
+
+
+/* ==========================================
+   18. THEME: DARK ACADEMIA
+   ========================================== */
+
+body.dark-academia {
+  --bg: #29251f;
+  --paper: #393127;
+  --panel: #40372d;
+
+  --text: #e8ddc9;
+  --muted: #b4a58d;
+
+  --accent: #c19a64;
+  --accent-light: #5a4936;
+
+  --border: #5b4d3d;
+
+  --font: 'Libre Baskerville', serif;
+}
+
+body.dark-academia .heading {
+  font-family: 'DM Serif Display', serif;
+}
+
+body.dark-academia .panel {
+  border-radius: 4px;
+}
+
+
+/* ==========================================
+   19. THEME: BLUE × BEIGE
+   ========================================== */
+
+body.blue-beige {
+  --bg: #e9edf2;
+  --paper: #f8f7f2;
+  --panel: #fffefa;
+
+  --text: #46566a;
+  --muted: #91a0b1;
+
+  --accent: #8298b5;
+  --accent-light: #e4eaf0;
+
+  --border: #dfe4e9;
+
+  --font: 'Hubballi', cursive;
+}
+
+
+/* ==========================================
+   20. THEME: POCHACCO
+   ========================================== */
+
+body.pochacco {
+  --bg: #e9f1f8;
+  --paper: #f9fcff;
+  --panel: #ffffff;
+
+  --text: #4d6b8a;
+  --muted: #8daac6;
+
+  --accent: #76a5d2;
+  --accent-light: #e0edf8;
+
+  --border: #dce9f4;
+
+  --font: 'Nunito', sans-serif;
+}
+
+body.pochacco .panel {
+  border-radius: 19px;
+}
+
+
+/* ==========================================
+   21. THEME: OCEAN LIFE
+   ========================================== */
+
+body.ocean {
+  --bg: #dcecf0;
+  --paper: #f5fbfa;
+  --panel: #fbffff;
+
+  --text: #416b72;
+  --muted: #86aeb2;
+
+  --accent: #5e9ca3;
+  --accent-light: #dceff0;
+
+  --border: #d5e8e8;
+
+  --font: 'Comfortaa', sans-serif;
+}
+
+body.ocean .panel {
+  border-radius: 20px;
+}
+
+
+/* ==========================================
+   22. THEME: CHIIKAWA
+   ========================================== */
+
+body.chiikawa {
+  --bg: #f7eee8;
+  --paper: #fffaf5;
+  --panel: #fffdf9;
+
+  --text: #856c5e;
+  --muted: #c0a18e;
+
+  --accent: #d7a18d;
+  --accent-light: #f5e6dc;
+
+  --border: #f0dfd3;
+
+  --font: 'Nunito', sans-serif;
+}
+
+
+/* ==========================================
+   23. THEME: SANRIO
+   ========================================== */
+
+body.sanrio {
+  --bg: #f4eaf3;
+  --paper: #fffaff;
+  --panel: #ffffff;
+
+  --text: #795f80;
+  --muted: #b59abc;
+
+  --accent: #b58ac1;
+  --accent-light: #f0e3f2;
+
+  --border: #ebddef;
+
+  --font: 'Quicksand', sans-serif;
+}
+
+
+/* ==========================================
+   24. THEME: CELESTIAL
+   ========================================== */
+
+body.celestial {
+  --bg: #25283c;
+  --paper: #30334c;
+  --panel: #383c59;
+
+  --text: #e8e5f4;
+  --muted: #a8a5c8;
+
+  --accent: #c3addd;
+  --accent-light: #4a4868;
+
+  --border: #4c4d6c;
+
+  --font: 'Cormorant Garamond', serif;
+}
+
+body.celestial .heading {
+  font-family: 'DM Serif Display', serif;
+}
+
+
+/* ==========================================
+   25. THEME: MATCHA CAFÉ
+   ========================================== */
+
+body.matcha {
+  --bg: #e7ebdc;
+  --paper: #f8f8ed;
+  --panel: #fffef6;
+
+  --text: #58634a;
+  --muted: #9aa184;
+
+  --accent: #82966b;
+  --accent-light: #e6ebd9;
+
+  --border: #dfe4d2;
+
+  --font: 'Quicksand', sans-serif;
+}
+
+
+/* ==========================================
+   26. THEME: VINTAGE FILM
+   ========================================== */
+
+body.vintage {
+  --bg: #e9dfd1;
+  --paper: #f8f0e3;
+  --panel: #fff8ec;
+
+  --text: #66584b;
+  --muted: #a8957d;
+
+  --accent: #a77d60;
+  --accent-light: #efe2d1;
+
+  --border: #e8dac8;
+
+  --font: 'Playfair Display', serif;
+}
+
+
+/* ==========================================
+   27. THEME: STRAWBERRY MILK
+   ========================================== */
+
+body.strawberry {
+  --bg: #f7e6e5;
+  --paper: #fff8f5;
+  --panel: #fffdfb;
+
+  --text: #925f66;
+  --muted: #c39194;
+
+  --accent: #d68b94;
+  --accent-light: #f7e3e2;
+
+  --border: #f0d8d6;
+
+  --font: 'Quicksand', sans-serif;
+}
+
+
+/* ==========================================
+   28. THEME: LAVENDER DREAM
+   ========================================== */
+
+body.lavender {
+  --bg: #ece8f5;
+  --paper: #fbf9ff;
+  --panel: #fffefe;
+
+  --text: #6e6485;
+  --muted: #a59abb;
+
+  --accent: #a394c8;
+  --accent-light: #ece7f7;
+
+  --border: #e5def1;
+
+  --font: 'Comfortaa', sans-serif;
+}
+
+
+/* ==========================================
+   29. THEME: LIBRARY AESTHETIC
+   ========================================== */
+
+body.library {
+  --bg: #e8e1d6;
+  --paper: #f8f3e9;
+  --panel: #fffaf0;
+
+  --text: #5f5144;
+  --muted: #a28f7a;
+
+  --accent: #987858;
+  --accent-light: #eee4d5;
+
+  --border: #e5d8c7;
+
+  --font: 'Libre Baskerville', serif;
+}
+
+
+/* ==========================================
+   30. THEME: RETRO POP
+   ========================================== */
+
+body.retro {
+  --bg: #f4e8d5;
+  --paper: #fff8e9;
+  --panel: #fffdf4;
+
+  --text: #5b5140;
+  --muted: #b38b64;
+
+  --accent: #d17e55;
+  --accent-light: #f6e4cf;
+
+  --border: #ead8bf;
+
+  --font: 'Space Mono', monospace;
+}
+
+body.retro .panel {
+  border-radius: 4px;
+}
+
+
+/* ==========================================
+   31. THEME-SPECIFIC DECORATIONS
+   ========================================== */
+
+/* Each theme has its own little personality. */
+
+body.ocean .page::before {
+  content: "( ･ᴗ･ )੭ 𓆝 𓆟";
+}
+
+body.cottage .page::before {
+  content: "❀  (｡･ω･｡)ﾉ";
+}
+
+body.coquette .page::before {
+  content: "୨୧  ♡  ୨୧";
+}
+
+body.dark-academia .page::before {
+  content: "✒  ❧  ✦";
+}
+
+body.blue-beige .page::before {
+  content: "( ᴗ͈ˬᴗ͈)  ·˚";
+}
+
+body.pochacco .page::before {
+  content: "૮₍ ˶ᵔ ᵕ ᵔ˶ ₎ა";
+}
+
+body.chiikawa .page::before {
+  content: "(՞˶ᵔ ᵕ ᵔ˶՞) ♡";
+}
+
+body.sanrio .page::before {
+  content: "(｡♥‿♥｡)  ♡";
+}
+
+body.celestial .page::before {
+  content: "☾  ✧  ⋆  ✦";
+}
+
+body.matcha .page::before {
+  content: "( ˶ᵔ ᵕ ᵔ˶ )っ旦";
+}
+
+body.vintage .page::before {
+  content: "✧  ·  ୨୧  ·  ✧";
+}
+
+body.strawberry .page::before {
+  content: "(๑ᵔ⤙ᵔ๑)  ♡";
+}
+
+body.lavender .page::before {
+  content: "( ᵕᴗᵕ )  ✧";
+}
+
+body.library .page::before {
+  content: "〔 ✎ 〕  ❧";
+}
+
+body.retro .page::before {
+  content: "ヽ(・∀・)ﾉ  ✦";
+}
+
+body.minimal .page::before {
+  content: "·  ˚";
+}
+
+.page::before {
+  position: absolute;
+
+  top: 168px;
+  right: 38px;
+
+  z-index: 1;
+
+  color: var(--accent);
+
+  font-size: 23px;
+  opacity: .45;
+
+  pointer-events: none;
+
+  transition: color .3s;
+}
+
+
+/* ==========================================
+   32. SMALL DECORATIVE DETAILS
+   ========================================== */
+
+body.cottage .panel::after {
+  content: "✿";
+
+  position: absolute;
+  top: 13px;
+  right: 15px;
+
+  color: var(--accent);
+  opacity: .15;
+
+  font-size: 17px;
+  pointer-events: none;
+}
+
+body.coquette .panel::after {
+  content: "୨୧";
+
+  position: absolute;
+  top: 13px;
+  right: 15px;
+
+  color: var(--accent);
+  opacity: .2;
+
+  font-size: 18px;
+  pointer-events: none;
+}
+
+body.ocean .panel::after {
+  content: "𓆝";
+
+  position: absolute;
+  top: 12px;
+  right: 15px;
+
+  color: var(--accent);
+  opacity: .22;
+
+  font-size: 20px;
+  pointer-events: none;
+}
+
+body.dark-academia .panel::after {
+  content: "✦";
+
+  position: absolute;
+  top: 12px;
+  right: 15px;
+
+  color: var(--accent);
+  opacity: .25;
+
+  font-size: 17px;
+  pointer-events: none;
+}
+
+
+/* ==========================================
+   33. RESPONSIVE DESIGN
+   ========================================== */
+
+@media (max-width: 850px) {
+
+  body {
+    padding: 18px 10px 40px;
   }
-}
 
-function savePlanner() {
-  const data = {
-    theme: currentTheme(),
-    heading: $("#mainHeading").textContent,
-    subtitle: $("#subtitle").textContent,
-    footer: $("#footerText").textContent,
-    notes: $("#notes").value,
-
-    schedule: $$(".schedule-row").map(row => ({
-      time: $(".time-input", row).value,
-      activity: $(".activity-input", row).value
-    })),
-
-    tasks: $$(".task-row").map(row => ({
-      text: $(".task-text", row).value,
-      checked: $(".task-checkbox", row).checked
-    })),
-
-    priorities: $$(".priority-item input").map(input => input.value)
-  };
-
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-}
-
-function saveSoon() {
-  clearTimeout(saveTimeout);
-  saveTimeout = setTimeout(savePlanner, 200);
-}
-
-// -------------------------------------
-// RESTORE PLANNER
-// -------------------------------------
-
-function loadPlanner() {
-  const data = getPlannerData();
-
-  if (THEMES.includes(data.theme)) {
-    document.body.className = data.theme;
-    $("#themeSelect").value = data.theme;
+  .page {
+    padding: 25px;
   }
 
-  if (data.heading !== undefined)
-    $("#mainHeading").textContent = data.heading;
-
-  if (data.subtitle !== undefined)
-    $("#subtitle").textContent = data.subtitle;
-
-  if (data.footer !== undefined)
-    $("#footerText").textContent = data.footer;
-
-  if (data.notes !== undefined)
-    $("#notes").value = data.notes;
-
-  if (Array.isArray(data.schedule)) {
-    $("#scheduleList").innerHTML = "";
-
-    data.schedule.forEach(item => {
-      addScheduleRow(item.time, item.activity);
-    });
+  .dashboard {
+    grid-template-columns: 1fr 1fr;
   }
 
-  if (Array.isArray(data.tasks)) {
-    $("#taskList").innerHTML = "";
-
-    data.tasks.forEach(item => {
-      addTaskRow(item.text, item.checked);
-    });
+  .topbar {
+    margin-bottom: 35px;
   }
 
-  if (Array.isArray(data.priorities)) {
-    const inputs = $$(".priority-item input");
+}
 
-    data.priorities.forEach((value, index) => {
-      if (inputs[index]) inputs[index].value = value;
-    });
+@media (max-width: 600px) {
+
+  body {
+    padding: 8px 6px 25px;
   }
 
-  updateProgress();
-}
-
-// -------------------------------------
-// THEME SWITCHING
-// -------------------------------------
-
-$("#themeSelect").addEventListener("change", async event => {
-  const theme = event.target.value;
-
-  if (!THEMES.includes(theme)) return;
-
-  document.body.className = theme;
-  savePlanner();
-
-  await switchStickerTheme();
-});
-
-// -------------------------------------
-// SCHEDULE
-// -------------------------------------
-
-function addScheduleRow(time = "", activity = "") {
-  const row = document.createElement("div");
-  row.className = "schedule-row";
-
-  const timeInput = document.createElement("input");
-  timeInput.className = "time-input";
-  timeInput.placeholder = "Time";
-  timeInput.value = time;
-  timeInput.setAttribute("aria-label", "Schedule time");
-
-  const activityInput = document.createElement("input");
-  activityInput.className = "activity-input";
-  activityInput.placeholder = "What's happening?";
-  activityInput.value = activity;
-  activityInput.setAttribute("aria-label", "Schedule activity");
-
-  row.append(timeInput, activityInput);
-  $("#scheduleList").appendChild(row);
-}
-
-$("#addSchedule").addEventListener("click", () => {
-  addScheduleRow();
-  savePlanner();
-
-  const rows = $$(".schedule-row");
-  $(".time-input", rows[rows.length - 1]).focus();
-});
-
-// -------------------------------------
-// TO-DO LIST
-// -------------------------------------
-
-function addTaskRow(text = "", checked = false) {
-  const row = document.createElement("div");
-  row.className = "task-row";
-
-  const checkbox = document.createElement("input");
-  checkbox.type = "checkbox";
-  checkbox.className = "task-checkbox";
-  checkbox.checked = checked;
-  checkbox.setAttribute("aria-label", "Mark task complete");
-
-  const input = document.createElement("input");
-  input.className = "task-text";
-  input.placeholder = "Add a task...";
-  input.value = text;
-  input.setAttribute("aria-label", "Task description");
-
-  const deleteButton = document.createElement("button");
-  deleteButton.className = "delete-button";
-  deleteButton.type = "button";
-  deleteButton.textContent = "×";
-  deleteButton.setAttribute("aria-label", "Delete task");
-
-  row.append(checkbox, input, deleteButton);
-  $("#taskList").appendChild(row);
-}
-
-$("#addTask").addEventListener("click", () => {
-  addTaskRow();
-  savePlanner();
-
-  const rows = $$(".task-row");
-  $(".task-text", rows[rows.length - 1]).focus();
-});
-
-$("#taskList").addEventListener("change", event => {
-  if (event.target.classList.contains("task-checkbox")) {
-    updateProgress();
-    savePlanner();
-  }
-});
-
-$("#taskList").addEventListener("click", event => {
-  if (event.target.classList.contains("delete-button")) {
-    event.target.closest(".task-row").remove();
-    updateProgress();
-    savePlanner();
-  }
-});
-
-function updateProgress() {
-  const tasks = $$(".task-checkbox");
-  const completed = tasks.filter(task => task.checked).length;
-
-  $("#progressText").textContent =
-    `${completed} / ${tasks.length} completed`;
-
-  const percentage = tasks.length
-    ? completed / tasks.length * 100
-    : 0;
-
-  $("#progressFill").style.width = `${percentage}%`;
-}
-
-// -------------------------------------
-// AUTO-SAVE
-// -------------------------------------
-
-document.addEventListener("input", event => {
-  if (
-    event.target.matches(
-      ".time-input, .activity-input, .task-text, " +
-      ".priority-item input, #notes, [contenteditable='true']"
-    )
-  ) {
-    saveSoon();
-  }
-});
-
-document.addEventListener("change", event => {
-  if (
-    event.target.matches(
-      ".time-input, .activity-input, .task-text, .priority-item input"
-    )
-  ) {
-    savePlanner();
-  }
-});
-
-// -------------------------------------
-// PRINT
-// -------------------------------------
-
-$("#printButton").addEventListener("click", () => {
-  window.print();
-});
-
-// -------------------------------------
-// IMAGE DATABASE
-// -------------------------------------
-
-function openDatabase() {
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open(DB_NAME, 1);
-
-    request.onupgradeneeded = event => {
-      const db = event.target.result;
-
-      if (!db.objectStoreNames.contains(STORE_NAME)) {
-        db.createObjectStore(STORE_NAME, {
-          keyPath: "id"
-        });
-      }
-    };
-
-    request.onsuccess = event => {
-      database = event.target.result;
-      resolve(database);
-    };
-
-    request.onerror = () => reject(request.error);
-  });
-}
-
-function stickerTransaction(mode = "readwrite") {
-  return database
-    .transaction(STORE_NAME, mode)
-    .objectStore(STORE_NAME);
-}
-
-function saveSticker(sticker) {
-  return new Promise((resolve, reject) => {
-    const request = stickerTransaction().put(sticker);
-
-    request.onsuccess = () => resolve();
-    request.onerror = () => reject(request.error);
-  });
-}
-
-function deleteSticker(id) {
-  return new Promise((resolve, reject) => {
-    const request = stickerTransaction().delete(id);
-
-    request.onsuccess = () => resolve();
-    request.onerror = () => reject(request.error);
-  });
-}
-
-function getAllStickers() {
-  return new Promise((resolve, reject) => {
-    const request = stickerTransaction("readonly").getAll();
-
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
-}
-
-// -------------------------------------
-// IMAGE UPLOAD
-// -------------------------------------
-
-$("#imageUpload").addEventListener("change", async event => {
-  const files = [...event.target.files];
-
-  for (const file of files) {
-    if (!["image/png", "image/jpeg"].includes(file.type)) {
-      alert("Please upload PNG or JPG images.");
-      continue;
-    }
-
-    if (file.size > 5 * 1024 * 1024) {
-      alert(`${file.name} is larger than 5 MB.`);
-      continue;
-    }
-
-    const sticker = {
-      id: crypto.randomUUID(),
-      blob: file,
-      theme: currentTheme(),
-
-      // Positions and sizes are percentages
-      x: 5 + Math.random() * 10,
-      y: 10 + Math.random() * 10,
-      width: 15,
-
-      z: ++highestZ
-    };
-
-    await saveSticker(sticker);
-    renderSticker(sticker);
+  .page {
+    padding: 19px;
+    border-radius: 11px;
   }
 
-  event.target.value = "";
-});
-
-// -------------------------------------
-// RENDER STICKERS
-// -------------------------------------
-
-function renderSticker(data) {
-  const wrapper = document.createElement("div");
-  wrapper.className = "user-sticker";
-  wrapper.dataset.id = data.id;
-
-  // Convert older pixel-based positions to percentages
-  const layerWidth = stickerLayer.clientWidth || 1;
-  const layerHeight = stickerLayer.clientHeight || 1;
-
-  let x = data.x;
-  let y = data.y;
-  let width = data.width;
-
-  if (x > 100) x = x / layerWidth * 100;
-  if (y > 100) y = y / layerHeight * 100;
-  if (width > 60) width = width / layerWidth * 100;
-
-  x = Math.max(0, Math.min(100, x));
-  y = Math.max(0, Math.min(100, y));
-  width = Math.max(5, Math.min(60, width));
-
-  wrapper.style.left = `${x}%`;
-  wrapper.style.top = `${y}%`;
-  wrapper.style.width = `${width}%`;
-  wrapper.style.zIndex = data.z || ++highestZ;
-
-  highestZ = Math.max(highestZ, data.z || 0);
-
-  const image = document.createElement("img");
-  const imageURL = URL.createObjectURL(data.blob);
-
-  image.src = imageURL;
-  image.alt = "Uploaded decoration";
-  image.draggable = false;
-
-  const remove = document.createElement("button");
-  remove.className = "sticker-remove";
-  remove.type = "button";
-  remove.textContent = "×";
-  remove.setAttribute("aria-label", "Remove image");
-
-  const resize = document.createElement("div");
-  resize.className = "sticker-resize";
-  resize.setAttribute("aria-label", "Resize image");
-
-  wrapper.append(image, remove, resize);
-  stickerLayer.appendChild(wrapper);
-
-  // Remove sticker
-  remove.addEventListener("click", async event => {
-    event.stopPropagation();
-
-    await deleteSticker(data.id);
-    URL.revokeObjectURL(imageURL);
-    wrapper.remove();
-  });
-
-  // Drag and resize
-  let action = null;
-
-  let startX = 0;
-  let startY = 0;
-
-  let originalX = 0;
-  let originalY = 0;
-  let originalWidth = 0;
-
-  let startLayerWidth = 0;
-  let startLayerHeight = 0;
-
-  wrapper.addEventListener("pointerdown", event => {
-    if (event.target === remove) return;
-
-    action = event.target === resize ? "resize" : "drag";
-
-    const layerRect = stickerLayer.getBoundingClientRect();
-
-    startX = event.clientX;
-    startY = event.clientY;
-
-    originalX = parseFloat(wrapper.style.left) || 0;
-    originalY = parseFloat(wrapper.style.top) || 0;
-    originalWidth = wrapper.offsetWidth;
-
-    startLayerWidth = layerRect.width;
-    startLayerHeight = layerRect.height;
-
-    wrapper.style.zIndex = ++highestZ;
-
-    wrapper.setPointerCapture(event.pointerId);
-    event.preventDefault();
-  });
-
-  wrapper.addEventListener("pointermove", event => {
-    if (!action) return;
-
-    const dx = event.clientX - startX;
-    const dy = event.clientY - startY;
-
-    if (action === "drag") {
-      const newX =
-        originalX + dx / startLayerWidth * 100;
-
-      const newY =
-        originalY + dy / startLayerHeight * 100;
-
-      const maxX = Math.max(
-        0,
-        100 - wrapper.offsetWidth / startLayerWidth * 100
-      );
-
-      const maxY = Math.max(
-        0,
-        100 - wrapper.offsetHeight / startLayerHeight * 100
-      );
-
-      wrapper.style.left =
-        `${Math.max(0, Math.min(maxX, newX))}%`;
-
-      wrapper.style.top =
-        `${Math.max(0, Math.min(maxY, newY))}%`;
-    }
-
-    if (action === "resize") {
-      const newWidth = Math.max(
-        5,
-        Math.min(
-          60,
-          (originalWidth + dx) / startLayerWidth * 100
-        )
-      );
-
-      wrapper.style.width = `${newWidth}%`;
-    }
-  });
-
-  async function finishAction() {
-    if (!action) return;
-
-    action = null;
-
-    const updated = {
-      ...data,
-      x: parseFloat(wrapper.style.left) || 0,
-      y: parseFloat(wrapper.style.top) || 0,
-      width: parseFloat(wrapper.style.width) || 15,
-      z: Number(wrapper.style.zIndex)
-    };
-
-    await saveSticker(updated);
+  .topbar {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 15px;
   }
 
-  wrapper.addEventListener("pointerup", finishAction);
-  wrapper.addEventListener("pointercancel", finishAction);
-}
-
-// -------------------------------------
-// LOAD STICKERS
-// -------------------------------------
-
-async function loadStickers() {
-  const stickers = await getAllStickers();
-
-  // Older stickers without a theme are assigned
-  // to the currently selected theme.
-  for (const sticker of stickers) {
-    if (!sticker.theme) {
-      sticker.theme = currentTheme();
-      await saveSticker(sticker);
-    }
+  .controls {
+    width: 100%;
   }
 
-  stickers
-    .filter(sticker => sticker.theme === currentTheme())
-    .forEach(renderSticker);
-}
-
-// -------------------------------------
-// SWITCH STICKER THEMES
-// -------------------------------------
-
-async function switchStickerTheme() {
-  $$(".user-sticker").forEach(sticker => {
-    const image = $("img", sticker);
-
-    if (image?.src.startsWith("blob:")) {
-      URL.revokeObjectURL(image.src);
-    }
-
-    sticker.remove();
-  });
-
-  const stickers = await getAllStickers();
-
-  stickers
-    .filter(sticker => sticker.theme === currentTheme())
-    .forEach(renderSticker);
-}
-
-// -------------------------------------
-// INITIALIZE
-// -------------------------------------
-
-async function initialize() {
-  loadPlanner();
-
-  try {
-    await openDatabase();
-    await loadStickers();
-  } catch (error) {
-    console.error("Could not load image decorations:", error);
-    alert("Image storage could not be opened in this browser.");
+  .control-group {
+    width: 100%;
+    justify-content: space-between;
   }
+
+  .controls select {
+    flex: 1;
+  }
+
+  .heading {
+    font-size: 38px;
+  }
+
+  .subtitle {
+    font-size: 17px;
+  }
+
+  .dashboard {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .panel {
+    padding: 19px;
+  }
+
+  .page::before {
+    top: 165px;
+    right: 20px;
+    font-size: 17px;
+  }
+
 }
 
-initialize();
+
+/* ==========================================
+   34. PRINT STYLING
+   ========================================== */
+
+@media print {
+
+  @page {
+    margin: 12mm;
+  }
+
+  body {
+    padding: 0;
+    background: white;
+  }
+
+  .page {
+    max-width: none;
+    min-height: 0;
+
+    padding: 15px;
+
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+
+    overflow: visible;
+  }
+
+  .controls,
+  .add-button,
+  .delete-button,
+  .sticker-remove,
+  .sticker-resize {
+    display: none !important;
+  }
+
+  .dashboard {
+    break-inside: avoid;
+  }
+
+  .panel {
+    box-shadow: none;
+    break-inside: avoid;
+    transform: none !important;
+  }
+
+  #stickerLayer {
+    z-index: 5;
+  }
+
+  input,
+  textarea {
+    color: inherit !important;
+  }
+
+}
