@@ -4,44 +4,25 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#e9edf2">
-
   <title>Little Days | Daily Planner</title>
-
-  <!-- Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-  <link href="https://fonts.googleapis.com/css2?family=Hubballi&family=Quicksand:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600&family=Cormorant+Garamond:wght@400;500;600&family=DM+Serif+Display&family=Nunito:wght@400;500;600;700&family=Pacifico&family=Patrick+Hand&family=Space+Mono&family=Josefin+Sans:wght@400;500;600&family=Libre+Baskerville&family=Sacramento&family=Comfortaa:wght@400;500;600&display=swap" rel="stylesheet">
-
-  <!-- Stylesheet -->
   <link rel="stylesheet" href="style.css">
 </head>
 
 <body class="blue-beige">
-
   <div class="page" id="page">
 
-    <!-- Uploaded image decorations -->
     <div id="stickerLayer" aria-label="Movable image decorations"></div>
 
     <div class="content">
 
-      <!-- TOP NAVIGATION -->
+      <!-- TOP BAR -->
       <header class="topbar">
-
-        <div class="brand">
-          LITTLE DAYS <span>/</span> PLANNER
-        </div>
+        <div class="brand">little days <span>✳</span></div>
 
         <div class="controls">
-
-          <!-- Theme selector -->
           <div class="control-group">
-            <label for="themeSelect">THEME</label>
-
             <select id="themeSelect">
-              <option value="minimal">Minimalist</option>
+              <option value="minimal">Minimal</option>
               <option value="cottage">Cottagecore</option>
               <option value="coquette">Coquette</option>
               <option value="dark-academia">Dark Academia</option>
@@ -55,16 +36,14 @@
               <option value="vintage">Vintage Film</option>
               <option value="strawberry">Strawberry Milk</option>
               <option value="lavender">Lavender Dream</option>
-              <option value="library">Library Aesthetic</option>
+              <option value="library">Library</option>
               <option value="retro">Retro Pop</option>
             </select>
           </div>
 
-          <!-- Image uploader -->
           <label class="upload-button" for="imageUpload">
-            <span>＋</span> Add images
+            + Add photos
           </label>
-
           <input
             type="file"
             id="imageUpload"
@@ -73,330 +52,175 @@
             hidden
           >
 
-          <!-- Print -->
           <button class="tool-button" id="printButton" type="button">
-            Print / PDF
+            Print
           </button>
-
         </div>
       </header>
 
 
-      <!-- PAGE INTRODUCTION -->
+      <!-- INTRO -->
       <section class="intro">
+        <p class="panel-label">A LITTLE SPACE FOR YOUR DAY</p>
 
-        <div class="panel-label">
-          A LITTLE SPACE FOR YOURSELF
-        </div>
+        <h1 class="heading" id="mainHeading" contenteditable="true">
+          Plan your day.
+        </h1>
 
-        <h1
-          class="heading editable"
-          id="mainHeading"
-          contenteditable="true"
-          spellcheck="false"
-        >My Daily Planner</h1>
-
-        <p
-          class="subtitle editable"
-          id="subtitle"
-          contenteditable="true"
-          spellcheck="false"
-        >Make today count, in your own little way.</p>
-
+        <p class="subtitle" id="subtitle" contenteditable="true">
+          Make room for the little things.
+        </p>
       </section>
 
 
       <!-- MAIN DASHBOARD -->
       <main class="dashboard">
 
-
-        <!-- 01: SCHEDULE -->
+        <!-- SCHEDULE -->
         <section class="panel schedule-panel">
-
-          <div class="panel-label">01 / PLAN YOUR DAY</div>
-
           <div class="panel-heading">
-            <h2>Schedule</h2>
-            <span class="panel-decoration" aria-hidden="true">⌁</span>
+            <div>
+              <p class="panel-label">01 / YOUR DAY</p>
+              <h2>Schedule</h2>
+            </div>
+            <span class="panel-decoration">daily agenda</span>
           </div>
 
           <div class="schedule-list" id="scheduleList">
 
             <div class="schedule-row">
-              <input
-                class="time-input"
-                type="text"
-                value="8:00 AM"
-                aria-label="Time"
-              >
-
-              <input
-                class="activity-input"
-                type="text"
-                value="Wake up and get ready"
-                aria-label="Activity"
-              >
+              <input class="time-input" placeholder="8:00 AM">
+              <input class="activity-input" placeholder="What are you doing?">
+              <button class="delete-slot" type="button" aria-label="Delete time slot">×</button>
             </div>
 
             <div class="schedule-row">
-              <input
-                class="time-input"
-                type="text"
-                value="9:00 AM"
-                aria-label="Time"
-              >
-
-              <input
-                class="activity-input"
-                type="text"
-                value="Study session"
-                aria-label="Activity"
-              >
+              <input class="time-input" placeholder="9:00 AM">
+              <input class="activity-input" placeholder="What are you doing?">
+              <button class="delete-slot" type="button" aria-label="Delete time slot">×</button>
             </div>
 
             <div class="schedule-row">
-              <input
-                class="time-input"
-                type="text"
-                value="12:00 PM"
-                aria-label="Time"
-              >
-
-              <input
-                class="activity-input"
-                type="text"
-                value="Lunch break"
-                aria-label="Activity"
-              >
+              <input class="time-input" placeholder="10:00 AM">
+              <input class="activity-input" placeholder="What are you doing?">
+              <button class="delete-slot" type="button" aria-label="Delete time slot">×</button>
             </div>
 
             <div class="schedule-row">
-              <input
-                class="time-input"
-                type="text"
-                value="2:00 PM"
-                aria-label="Time"
-              >
-
-              <input
-                class="activity-input"
-                type="text"
-                value="Work on projects"
-                aria-label="Activity"
-              >
+              <input class="time-input" placeholder="11:00 AM">
+              <input class="activity-input" placeholder="What are you doing?">
+              <button class="delete-slot" type="button" aria-label="Delete time slot">×</button>
             </div>
 
             <div class="schedule-row">
-              <input
-                class="time-input"
-                type="text"
-                value="5:00 PM"
-                aria-label="Time"
-              >
-
-              <input
-                class="activity-input"
-                type="text"
-                value="Free time"
-                aria-label="Activity"
-              >
+              <input class="time-input" placeholder="12:00 PM">
+              <input class="activity-input" placeholder="What are you doing?">
+              <button class="delete-slot" type="button" aria-label="Delete time slot">×</button>
             </div>
 
           </div>
 
-          <button
-            class="add-button"
-            id="addSchedule"
-            type="button"
-          >
-            ＋ Add a time slot
+          <button class="add-button" id="addSchedule" type="button">
+            + Add time slot
           </button>
-
         </section>
 
 
-        <!-- 02: TO-DO LIST -->
-        <section class="panel todo-panel">
-
-          <div class="panel-label">02 / GET THINGS DONE</div>
-
+        <!-- TO-DO LIST -->
+        <section class="panel tasks-panel">
           <div class="panel-heading">
-            <h2>To-do List</h2>
-            <span class="panel-decoration" aria-hidden="true">✧</span>
+            <div>
+              <p class="panel-label">02 / LITTLE TASKS</p>
+              <h2>To-do list</h2>
+            </div>
+            <span class="panel-decoration">one thing at a time</span>
           </div>
 
           <div class="progress-section">
-
-            <p id="progressText">0 of 4 completed</p>
-
+            <span id="progressText">0 / 4 completed</span>
             <div class="task-progress">
               <div id="progressFill"></div>
             </div>
-
           </div>
 
           <div class="task-list" id="taskList">
 
             <div class="task-row">
-              <input
-                type="checkbox"
-                class="task-checkbox"
-                aria-label="Mark task complete"
-              >
-
-              <input
-                type="text"
-                class="task-text"
-                value="Finish homework"
-                aria-label="Task"
-              >
-
-              <button
-                class="delete-button"
-                type="button"
-                aria-label="Delete task"
-              >×</button>
+              <input type="checkbox" class="task-checkbox">
+              <input class="task-text" placeholder="A little task...">
+              <button class="delete-button" type="button">×</button>
             </div>
 
             <div class="task-row">
-              <input
-                type="checkbox"
-                class="task-checkbox"
-                aria-label="Mark task complete"
-              >
-
-              <input
-                type="text"
-                class="task-text"
-                value="Read for 30 minutes"
-                aria-label="Task"
-              >
-
-              <button
-                class="delete-button"
-                type="button"
-                aria-label="Delete task"
-              >×</button>
+              <input type="checkbox" class="task-checkbox">
+              <input class="task-text" placeholder="A little task...">
+              <button class="delete-button" type="button">×</button>
             </div>
 
             <div class="task-row">
-              <input
-                type="checkbox"
-                class="task-checkbox"
-                aria-label="Mark task complete"
-              >
-
-              <input
-                type="text"
-                class="task-text"
-                value="Practice"
-                aria-label="Task"
-              >
-
-              <button
-                class="delete-button"
-                type="button"
-                aria-label="Delete task"
-              >×</button>
+              <input type="checkbox" class="task-checkbox">
+              <input class="task-text" placeholder="A little task...">
+              <button class="delete-button" type="button">×</button>
             </div>
 
             <div class="task-row">
-              <input
-                type="checkbox"
-                class="task-checkbox"
-                aria-label="Mark task complete"
-              >
-
-              <input
-                type="text"
-                class="task-text"
-                value="Tidy my desk"
-                aria-label="Task"
-              >
-
-              <button
-                class="delete-button"
-                type="button"
-                aria-label="Delete task"
-              >×</button>
+              <input type="checkbox" class="task-checkbox">
+              <input class="task-text" placeholder="A little task...">
+              <button class="delete-button" type="button">×</button>
             </div>
 
           </div>
 
-          <button
-            class="add-button"
-            id="addTask"
-            type="button"
-          >
-            ＋ Add a task
+          <button class="add-button" id="addTask" type="button">
+            + Add task
           </button>
-
         </section>
 
 
-        <!-- 03: PRIORITIES -->
+        <!-- PRIORITIES -->
         <section class="panel priorities-panel">
-
-          <div class="panel-label">03 / WHAT MATTERS</div>
-
           <div class="panel-heading">
-            <h2>Priorities</h2>
-            <span class="panel-decoration" aria-hidden="true">୨୧</span>
+            <div>
+              <p class="panel-label">03 / THE IMPORTANT THINGS</p>
+              <h2>Priorities</h2>
+            </div>
           </div>
 
           <div class="priority-list" id="priorityList">
 
             <div class="priority-item">
               <span class="priority-number">01</span>
-
-              <input
-                type="text"
-                value="Most important thing"
-                aria-label="First priority"
-              >
+              <input placeholder="First priority">
             </div>
 
             <div class="priority-item">
               <span class="priority-number">02</span>
-
-              <input
-                type="text"
-                value="Second priority"
-                aria-label="Second priority"
-              >
+              <input placeholder="Second priority">
             </div>
 
             <div class="priority-item">
               <span class="priority-number">03</span>
-
-              <input
-                type="text"
-                value="Something for myself"
-                aria-label="Third priority"
-              >
+              <input placeholder="Third priority">
             </div>
 
           </div>
-
         </section>
 
 
-        <!-- 04: NOTES -->
+        <!-- NOTES -->
         <section class="panel notes-panel">
-
-          <div class="panel-label">04 / THOUGHTS & REMINDERS</div>
-
           <div class="panel-heading">
-            <h2>Notes</h2>
-            <span class="panel-decoration" aria-hidden="true">✎</span>
+            <div>
+              <p class="panel-label">04 / THOUGHTS & REMINDERS</p>
+              <h2>Notes</h2>
+            </div>
           </div>
 
           <textarea
-            class="notes-area"
             id="notes"
-            placeholder="Write down anything on your mind..."
+            class="notes-area"
+            placeholder="Leave a little note for yourself..."
           ></textarea>
-
         </section>
 
       </main>
@@ -404,23 +228,14 @@
 
       <!-- FOOTER -->
       <footer class="footer">
-
-        <p
-          id="footerText"
-          contenteditable="true"
-          spellcheck="false"
-        >
-          take things one day at a time · make room for little moments
+        <p id="footerText" contenteditable="true">
+          Make today a little yours.
         </p>
-
       </footer>
 
     </div>
   </div>
 
-
-  <!-- JavaScript -->
   <script src="script.js"></script>
-
 </body>
 </html>
