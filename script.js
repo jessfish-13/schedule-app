@@ -589,3 +589,10 @@ async function initialize() {
 }
 
 initialize();
+$("#scheduleList").addEventListener("click", (event) => {
+  const deleteButton = event.target.closest(".delete-slot");
+  if (!deleteButton) return;
+
+  deleteButton.closest(".schedule-row").remove();
+  savePlanner();
+});
